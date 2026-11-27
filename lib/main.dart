@@ -1,0 +1,74 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+
+import 'screens/home.dart';
+import 'screens/login.dart';
+import 'store.dart';
+import 'ui.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await store.load();
+  runApp(const FieldSalesApp());
+}
+
+class FieldSalesApp extends StatelessWidget {
+  const FieldSalesApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final shape =
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
+    return MaterialApp(
+      title: 'المبيعات الميدانية',
+      debugShowCheckedModeBanner: false,
+      locale: const Locale('ar'),
+      supportedLocales: const [Locale('ar')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: kGreen, primary: kGreen),
+        scaffoldBackgroundColor: kBg,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: kGreen,
+          foregroundColor: Colors.white,
+          centerTitle: false,
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            backgroundColor: kGreen,
+            foregroundColor: Colors.white,
+            minimumSize: const Size(64, 52),
+            shape: shape,
+            textStyle:
+                const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: kGreen,
+            minimumSize: const Size(64, 48),
+            shape: shape,
+            side: const BorderSide(color: kGreen),
+            textStyle:
+                const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          ),
+        ),
+        inputDecorationTheme: const InputDecorationTheme(
+          border: OutlineInputBorder(),
+          filled: true,
+          fillColor: Colors.white,
+        ),
+      ),
+      home: ListenableBuilder(
+        listenable: store,
+        builder: (context, _) =>
+            store.loggedIn ? const HomeScreen() : const LoginScreen(),
+      ),
+    );
+  }
+}
