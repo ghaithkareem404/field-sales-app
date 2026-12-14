@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'screens/home.dart';
 import 'screens/login.dart';
+import 'screens/warehouse.dart';
 import 'store.dart';
 import 'ui.dart';
 
@@ -66,8 +67,14 @@ class FieldSalesApp extends StatelessWidget {
       ),
       home: ListenableBuilder(
         listenable: store,
-        builder: (context, _) =>
-            store.loggedIn ? const HomeScreen() : const LoginScreen(),
+        builder: (context, _) {
+          if (!store.loggedIn) return const LoginScreen();
+          // keyed by account so switching user starts from a fresh home
+          if (store.isWarehouse) {
+            return WarehouseHome(key: ValueKey(store.userId));
+          }
+          return HomeScreen(key: ValueKey(store.userId));
+        },
       ),
     );
   }

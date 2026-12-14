@@ -1,3 +1,16 @@
+/// A demo account. role: 'van' (cash van rep), 'presales' (pre-sales rep)
+/// or 'warehouse' (prepares loads and orders, delivers).
+class DemoUser {
+  final String id;
+  final String name;
+  final String firstName;
+  final String role;
+  final String roleLabel;
+  final String van;
+  const DemoUser(this.id, this.name, this.firstName, this.role, this.roleLabel,
+      [this.van = '']);
+}
+
 class Product {
   final String id;
   final String name;
@@ -126,12 +139,14 @@ class Payment {
   final String customerId;
   final int amount;
   final DateTime time;
+  final String by;
   bool synced;
   Payment({
     required this.no,
     required this.customerId,
     required this.amount,
     required this.time,
+    this.by = 'u1',
     this.synced = false,
   });
 
@@ -140,6 +155,7 @@ class Payment {
         'c': customerId,
         'a': amount,
         't': time.toIso8601String(),
+        'u': by,
         's': synced,
       };
 
@@ -148,6 +164,7 @@ class Payment {
         customerId: j['c'] as String,
         amount: j['a'] as int,
         time: DateTime.parse(j['t'] as String),
+        by: (j['u'] as String?) ?? 'u1',
         synced: j['s'] as bool,
       );
 }
@@ -191,14 +208,16 @@ class ReturnDoc {
       );
 }
 
-/// status: 'approved' or 'pending' (waiting for the sales admin).
+/// status: 'pending' (waiting for the sales admin) -> 'approved' ->
+/// 'prepared' (picked in the warehouse) -> 'delivered'.
 class PreOrder {
   final String no;
   final String customerId;
   final List<DocLine> lines;
   final int total;
-  final String status;
+  String status;
   final String delivery;
+  int paidOnDelivery;
   final DateTime time;
   bool synced;
   PreOrder({
@@ -209,6 +228,7 @@ class PreOrder {
     required this.status,
     required this.delivery,
     required this.time,
+    this.paidOnDelivery = 0,
     this.synced = false,
   });
 
@@ -220,6 +240,7 @@ class PreOrder {
         'st': status,
         'dl': delivery,
         't': time.toIso8601String(),
+        'pd': paidOnDelivery,
         's': synced,
       };
 
@@ -231,20 +252,40 @@ class PreOrder {
         status: j['st'] as String,
         delivery: j['dl'] as String,
         time: DateTime.parse(j['t'] as String),
+        paidOnDelivery: (j['pd'] as int?) ?? 0,
         synced: j['s'] as bool,
       );
 }
 
+/// A van load. The rep asks for quantities ('requested'), the warehouse
+/// prepares what it can ('ready'), then the rep counts and receives it.
 class LoadOrder {
   final String no;
-  final Map<String, int> approved;
-  LoadOrder(this.no, this.approved);
+  final Map<String, int> requested;
+  Map<String, int> approved;
+  String status;
+  final DateTime time;
+  LoadOrder(this.no, this.requested, this.approved, this.status, this.time);
 
-  Map<String, dynamic> toJson() => {'no': no, 'a': approved};
+  bool get isReady => status == 'ready';
+
+  Map<String, dynamic> toJson() => {
+        'no': no,
+        'r': requested,
+        'a': approved,
+        'st': status,
+        't': time.toIso8601String(),
+      };
+
+  static Map<String, int> _ints(dynamic m) =>
+      (m as Map<String, dynamic>).map((k, v) => MapEntry(k, v as int));
 
   factory LoadOrder.fromJson(Map<String, dynamic> j) => LoadOrder(
         j['no'] as String,
-        (j['a'] as Map<String, dynamic>).map((k, v) => MapEntry(k, v as int)),
+        _ints(j['r']),
+        _ints(j['a']),
+        j['st'] as String,
+        DateTime.parse(j['t'] as String),
       );
 }
 

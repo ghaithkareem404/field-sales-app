@@ -60,8 +60,9 @@ class _EndDayScreenState extends State<EndDayScreen> {
             KV('فرق النقد', iqd(result.cashDiff),
                 strong: true,
                 valueColor: result.cashDiff == 0 ? kGreenDark : kWarn),
-            KV('أصناف فيها فرق جرد', '$shortItems',
-                valueColor: shortItems == 0 ? kGreenDark : kWarn),
+            if (store.isVan)
+              KV('أصناف فيها فرق جرد', '$shortItems',
+                  valueColor: shortItems == 0 ? kGreenDark : kWarn),
           ],
         ),
         actions: [
@@ -82,6 +83,7 @@ class _EndDayScreenState extends State<EndDayScreen> {
         final expectedCash = store.cashInHand;
         final cashDiff = parseInt(_cash.text) - expectedCash;
         final cashSales = store.salesToday - store.creditToday;
+        final van = store.isVan;
         return Scaffold(
           appBar: AppBar(title: const Text('إنهاء اليوم')),
           body: ListView(
@@ -95,10 +97,14 @@ class _EndDayScreenState extends State<EndDayScreen> {
                         style: TextStyle(
                             fontSize: 15, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 4),
-                    KV('مبيعات اليوم', iqd(store.salesToday)),
-                    KV('منها آجل', '- ${iqd(store.creditToday)}'),
-                    KV('نقد المبيعات', iqd(cashSales)),
-                    KV('تحصيل ديون سابقة', '+ ${iqd(store.collectedToday)}'),
+                    if (van) ...[
+                      KV('مبيعات اليوم', iqd(store.salesToday)),
+                      KV('منها آجل', '- ${iqd(store.creditToday)}'),
+                      KV('نقد المبيعات', iqd(cashSales)),
+                    ] else
+                      KV('طلبات اليوم',
+                          '${store.ordersToday.length} · ${iqd(store.ordersTodayTotal)}'),
+                    KV('تحصيل ديون', '+ ${iqd(store.collectedToday)}'),
                     const Divider(height: 18),
                     KV('النقد المتوقع', iqd(expectedCash), strong: true),
                     const SizedBox(height: 10),
@@ -120,26 +126,28 @@ class _EndDayScreenState extends State<EndDayScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
-              const Text('جرد المتبقي في السيارة',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 8),
-              for (final p in store.products)
-                if (store.stockOf(p.id) > 0 || (_counted[p.id] ?? 0) > 0)
-                  ProductQtyRow(
-                    name: p.name,
-                    detail: 'المتوقع: ${store.stockOf(p.id)} ${p.uom}',
-                    note: (_counted[p.id] ?? 0) == store.stockOf(p.id)
-                        ? null
-                        : 'فرق: ${(_counted[p.id] ?? 0) - store.stockOf(p.id)}',
-                    value: _counted[p.id] ?? 0,
-                    max: 9999,
-                    onChanged: (v) => setState(() => _counted[p.id] = v),
-                  ),
-              const SizedBox(height: 4),
-              const Text(
-                  'المتبقي يُرحَّل رصيداً افتتاحياً لليوم التالي (إعداد الشركة في هذه النسخة التجريبية).',
-                  style: TextStyle(fontSize: 12, color: kMuted, height: 1.6)),
+              if (van) ...[
+                const SizedBox(height: 12),
+                const Text('جرد المتبقي في السيارة',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 8),
+                for (final p in store.products)
+                  if (store.stockOf(p.id) > 0 || (_counted[p.id] ?? 0) > 0)
+                    ProductQtyRow(
+                      name: p.name,
+                      detail: 'المتوقع: ${store.stockOf(p.id)} ${p.uom}',
+                      note: (_counted[p.id] ?? 0) == store.stockOf(p.id)
+                          ? null
+                          : 'فرق: ${(_counted[p.id] ?? 0) - store.stockOf(p.id)}',
+                      value: _counted[p.id] ?? 0,
+                      max: 9999,
+                      onChanged: (v) => setState(() => _counted[p.id] = v),
+                    ),
+                const SizedBox(height: 4),
+                const Text(
+                    'المتبقي يُرحَّل رصيداً افتتاحياً لليوم التالي (إعداد الشركة في هذه النسخة التجريبية).',
+                    style: TextStyle(fontSize: 12, color: kMuted, height: 1.6)),
+              ],
             ],
           ),
           bottomNavigationBar: BottomBar(

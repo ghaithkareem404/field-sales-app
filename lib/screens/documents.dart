@@ -64,9 +64,9 @@ class DocumentsScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: store,
       builder: (context, _) {
-        final empty = store.invoices.isEmpty &&
-            store.payments.isEmpty &&
-            store.returns.isEmpty;
+        final empty = store.myInvoices.isEmpty &&
+            store.myPayments.isEmpty &&
+            store.myReturns.isEmpty;
         return Scaffold(
           appBar: AppBar(title: const Text('مستندات اليوم')),
           body: empty
@@ -89,8 +89,8 @@ class DocumentsScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    if (store.invoices.isNotEmpty) _title('الفواتير'),
-                    for (final i in store.invoices.reversed)
+                    if (store.myInvoices.isNotEmpty) _title('الفواتير'),
+                    for (final i in store.myInvoices.reversed)
                       _row(
                         store.customer(i.customerId).name,
                         '${i.no} · ${hm(i.time)}',
@@ -102,12 +102,12 @@ class DocumentsScreen extends StatelessWidget {
                               builder: (_) => ReceiptScreen(invoice: i)),
                         ),
                       ),
-                    if (store.payments.isNotEmpty) _title('سندات القبض'),
-                    for (final p in store.payments.reversed)
+                    if (store.myPayments.isNotEmpty) _title('سندات القبض'),
+                    for (final p in store.myPayments.reversed)
                       _row(store.customer(p.customerId).name,
                           '${p.no} · ${hm(p.time)}', iqd(p.amount), p.synced),
-                    if (store.returns.isNotEmpty) _title('المرتجعات'),
-                    for (final r in store.returns.reversed)
+                    if (store.myReturns.isNotEmpty) _title('المرتجعات'),
+                    for (final r in store.myReturns.reversed)
                       _row(
                           store.customer(r.customerId).name,
                           '${r.no} · ${hm(r.time)} · ${r.damaged ? 'تالف' : 'سليم'}',

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../format.dart';
 import '../store.dart';
 import '../ui.dart';
+import 'warehouse.dart';
 
 class OrdersScreen extends StatelessWidget {
   const OrdersScreen({super.key});
@@ -30,7 +31,8 @@ class OrdersScreen extends StatelessWidget {
                   itemCount: list.length,
                   itemBuilder: (context, i) {
                     final o = list[i];
-                    final pending = o.status == 'pending';
+                    final pending =
+                        o.status == 'pending' || o.status == 'approved';
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Panel(
@@ -47,7 +49,7 @@ class OrdersScreen extends StatelessWidget {
                                           fontSize: 15,
                                           fontWeight: FontWeight.w600)),
                                 ),
-                                Pill(pending ? 'بانتظار الاعتماد' : 'معتمد',
+                                Pill(orderStatusLabel(o.status),
                                     bg: pending ? kWarnBg : kOkBg,
                                     fg: pending ? kWarn : kGreenDark),
                               ],
@@ -55,6 +57,9 @@ class OrdersScreen extends StatelessWidget {
                             const SizedBox(height: 6),
                             KV('${o.no} · ${hm(o.time)}', iqd(o.total)),
                             KV('التسليم', o.delivery),
+                            if (o.status == 'delivered')
+                              KV('المستلم عند التسليم',
+                                  iqd(o.paidOnDelivery)),
                             KV('المزامنة',
                                 o.synced ? 'مرفوع' : 'بانتظار الرفع'),
                           ],

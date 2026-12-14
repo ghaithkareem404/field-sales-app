@@ -10,14 +10,31 @@ final AppStore store = AppStore();
 /// Holds all demo data and business rules. Everything is local to the phone;
 /// "sync" is simulated until the platform server exists.
 class AppStore extends ChangeNotifier {
-  static const String _key = 'fs_state_v1';
+  static const String _key = 'fs_state_v2';
 
-  static const String repName = 'علي حسن';
-  static const String repFirstName = 'علي';
-  static const String vanCode = 'VAN-03';
-  static const String demoPin = '1234';
   static const int maxDiscountPct = 5;
   static const int dailyCreditCap = 500000;
+  static const String routeName = 'خط الكرادة والجادرية';
+
+  /// Demo accounts. One phone can play all three roles by switching account.
+  static const List<DemoUser> users = [
+    DemoUser('u1', 'علي حسن', 'علي', 'van', 'مندوب كاش فان', 'VAN-03'),
+    DemoUser('u2', 'سارة كريم', 'سارة', 'presales', 'مندوب طلبات مسبقة'),
+    DemoUser('u3', 'حيدر جاسم', 'حيدر', 'warehouse', 'أمين المخزن · تجهيز وتسليم'),
+  ];
+
+  String userId = 'u1';
+
+  DemoUser get user =>
+      users.firstWhere((u) => u.id == userId, orElse: () => users.first);
+  bool get isVan => user.role == 'van';
+  bool get isPresales => user.role == 'presales';
+  bool get isWarehouse => user.role == 'warehouse';
+  String get repName => user.name;
+  String get vanCode => user.van;
+
+  /// 0 = cash van (sells from the van), 1 = pre-sales (takes orders).
+  int get mode => isPresales ? 1 : 0;
 
   final List<Product> products = const [
     Product('p1', 'مياه 0.5 لتر · شدة 12', 'شدة', 3000),
@@ -55,21 +72,43 @@ class AppStore extends ChangeNotifier {
   List<Payment> payments = [];
   List<ReturnDoc> returns = [];
   List<PreOrder> orders = [];
-  Map<String, String> visits = {};
   LoadOrder? loadOrder;
 
+  // Per-account day state: each rep opens and closes his own day.
+  Map<String, bool> _dayOpen = {};
+  Map<String, int> _cash = {};
+  Map<String, Map<String, String>> _visits = {};
+  Map<String, String> _settle = {};
+  Map<String, String> _dayStart = {};
+  Map<String, int> _odometer = {};
+
   bool loggedIn = false;
-  bool dayOpen = false;
   bool offline = false;
-  int mode = 0; // 0 = cash van, 1 = pre-sales
-  int cashInHand = 0;
+
+  bool get dayOpen => _dayOpen[userId] ?? false;
+  set dayOpen(bool v) => _dayOpen[userId] = v;
+
+  int get cashInHand => _cash[userId] ?? 0;
+  set cashInHand(int v) => _cash[userId] = v;
+
+  Map<String, String> get visits =>
+      _visits.putIfAbsent(userId, () => <String, String>{});
+  set visits(Map<String, String> v) => _visits[userId] = v;
+
+  String? get lastSettlement => _settle[userId];
+
+  DateTime? get dayStartedAt {
+    final v = _dayStart[userId];
+    return v == null ? null : DateTime.tryParse(v);
+  }
+
+  int? get odometer => _odometer[userId];
   int invSeq = 124;
   int paySeq = 31;
   int retSeq = 8;
   int ordSeq = 57;
   int loadSeq = 142;
   DateTime? lastSync;
-  String? lastSettlement;
 
   // ---------- lookups ----------
 
@@ -86,7 +125,44 @@ class AppStore extends ChangeNotifier {
 
   int get creditToday => invoices.fold<int>(0, (a, i) => a + i.unpaid);
 
-  int get collectedToday => payments.fold<int>(0, (a, p) => a + p.amount);
+  List<Payment> get myPayments =>
+      payments.where((p) => p.by == userId).toList();
+
+  List<Invoice> get myInvoices => isVan ? invoices : <Invoice>[];
+
+  List<ReturnDoc> get myReturns => isVan ? returns : <ReturnDoc>[];
+
+  int get collectedToday => myPayments.fold<int>(0, (a, p) => a + p.amount);
+
+  /// Customers who owe money, largest debt first.
+  List<Customer> get debtors {
+    final list = customers.where((c) => c.balance > 0).toList();
+    list.sort((a, b) => b.balance.compareTo(a.balance));
+    return list;
+  }
+
+  int get totalDebt => customers.fold<int>(0, (a, c) => a + c.balance);
+
+  bool _today(DateTime d) {
+    final n = DateTime.now();
+    return d.year == n.year && d.month == n.month && d.day == n.day;
+  }
+
+  List<PreOrder> get ordersToday =>
+      orders.where((o) => _today(o.time)).toList();
+
+  int get ordersTodayTotal => ordersToday.fold<int>(0, (a, o) => a + o.total);
+
+  int ordersWith(String status) =>
+      orders.where((o) => o.status == status).length;
+
+  int get vanStockValue {
+    var v = 0;
+    for (final p in products) {
+      v += stockOf(p.id) * p.price;
+    }
+    return v;
+  }
 
   int get visitsDone => visits.length;
 
@@ -118,25 +194,43 @@ class AppStore extends ChangeNotifier {
     invoices = [];
     payments = [];
     returns = [];
-    orders = [];
-    visits = {};
+    // One order taken yesterday, already approved: the warehouse has
+    // something to prepare on first launch.
+    orders = [
+      PreOrder(
+        no: 'SO-00056',
+        customerId: 'c3',
+        lines: const [DocLine(productId: 'p4', qty: 20, price: 2500)],
+        total: 50000,
+        status: 'approved',
+        delivery: 'اليوم',
+        time: DateTime.now().subtract(const Duration(days: 1)),
+        synced: true,
+      ),
+    ];
     loadSeq = 142;
-    loadOrder = LoadOrder('LD-0142', _defaultLoad());
+    loadOrder = null;
+    userId = 'u1';
+    _dayOpen = {};
+    _cash = {};
+    _visits = {};
+    _settle = {};
+    _dayStart = {};
+    _odometer = {};
     loggedIn = false;
-    dayOpen = false;
     offline = false;
-    mode = 0;
-    cashInHand = 0;
     invSeq = 124;
     paySeq = 31;
     retSeq = 8;
     ordSeq = 57;
     lastSync = null;
-    lastSettlement = null;
   }
 
   Map<String, int> _intMap(dynamic m) =>
       (m as Map<String, dynamic>).map((k, v) => MapEntry(k, v as int));
+
+  Map<String, String> _strMap(dynamic m) =>
+      (m as Map<String, dynamic>).map((k, v) => MapEntry(k, v as String));
 
   Map<String, dynamic> _toJson() => {
         'bal': {for (final c in customers) c.id: c.balance},
@@ -147,20 +241,22 @@ class AppStore extends ChangeNotifier {
         'pay': payments.map((e) => e.toJson()).toList(),
         'ret': returns.map((e) => e.toJson()).toList(),
         'ord': orders.map((e) => e.toJson()).toList(),
-        'vis': visits,
+        'vis': _visits,
         'load': loadOrder?.toJson(),
         'in': loggedIn,
-        'day': dayOpen,
+        'uid': userId,
+        'day': _dayOpen,
         'off': offline,
-        'mode': mode,
-        'cash': cashInHand,
+        'cash': _cash,
+        'start': _dayStart,
+        'odo': _odometer,
         'invSeq': invSeq,
         'paySeq': paySeq,
         'retSeq': retSeq,
         'ordSeq': ordSeq,
         'loadSeq': loadSeq,
         'sync': lastSync?.toIso8601String(),
-        'settle': lastSettlement,
+        'settle': _settle,
       };
 
   void _fromJson(Map<String, dynamic> j) {
@@ -183,16 +279,20 @@ class AppStore extends ChangeNotifier {
     orders = (j['ord'] as List)
         .map((e) => PreOrder.fromJson(e as Map<String, dynamic>))
         .toList();
-    visits = (j['vis'] as Map<String, dynamic>)
-        .map((k, v) => MapEntry(k, v as String));
+    _visits = (j['vis'] as Map<String, dynamic>).map((k, v) => MapEntry(
+        k,
+        (v as Map<String, dynamic>).map((a, b) => MapEntry(a, b as String))));
     final load = j['load'];
     loadOrder =
         load == null ? null : LoadOrder.fromJson(load as Map<String, dynamic>);
     loggedIn = j['in'] as bool;
-    dayOpen = j['day'] as bool;
+    userId = j['uid'] as String;
+    _dayOpen = (j['day'] as Map<String, dynamic>)
+        .map((k, v) => MapEntry(k, v as bool));
     offline = j['off'] as bool;
-    mode = j['mode'] as int;
-    cashInHand = j['cash'] as int;
+    _cash = _intMap(j['cash']);
+    _dayStart = _strMap(j['start']);
+    _odometer = _intMap(j['odo']);
     invSeq = j['invSeq'] as int;
     paySeq = j['paySeq'] as int;
     retSeq = j['retSeq'] as int;
@@ -200,7 +300,7 @@ class AppStore extends ChangeNotifier {
     loadSeq = j['loadSeq'] as int;
     final sync = j['sync'];
     lastSync = sync == null ? null : DateTime.parse(sync as String);
-    lastSettlement = j['settle'] as String?;
+    _settle = _strMap(j['settle']);
   }
 
   Future<void> load() async {
@@ -230,28 +330,25 @@ class AppStore extends ChangeNotifier {
     _save();
   }
 
+  // ---------- session ----------
+
   void resetDemo() {
+    final keep = userId;
     _seed();
+    userId = keep;
     loggedIn = true;
     _commit();
   }
 
-  // ---------- session ----------
-
-  bool login(String pin) {
-    if (pin != demoPin) return false;
+  /// Demo sign-in: pick one of the sample accounts, no password.
+  void loginAs(String id) {
+    userId = id;
     loggedIn = true;
     _commit();
-    return true;
   }
 
   void logout() {
     loggedIn = false;
-    _commit();
-  }
-
-  void setMode(int m) {
-    mode = m;
     _commit();
   }
 
@@ -260,16 +357,82 @@ class AppStore extends ChangeNotifier {
     _commit();
   }
 
-  void startDay() {
+  /// Opens the rep's day. Nothing can be sold, ordered or collected before it.
+  void startDay({int? odometer}) {
     dayOpen = true;
+    _dayStart[userId] = DateTime.now().toIso8601String();
+    if (odometer != null && odometer > 0) {
+      _odometer[userId] = odometer;
+    } else {
+      _odometer.remove(userId);
+    }
+    _settle.remove(userId);
     _commit();
   }
 
-  // ---------- loading ----------
+  // ---------- van loading ----------
+
+  /// What would bring the van back to its usual load.
+  Map<String, int> suggestedLoad() {
+    final target = _defaultLoad();
+    final out = <String, int>{};
+    for (final p in products) {
+      final need = (target[p.id] ?? 0) - stockOf(p.id);
+      if (need > 0) out[p.id] = need;
+    }
+    return out;
+  }
+
+  /// The cash van rep asks the warehouse for stock. One open request at a time.
+  String? requestLoad(Map<String, int> qty) {
+    if (loadOrder != null) return 'يوجد طلب تحميل مفتوح. أكمله أولاً.';
+    final wanted = <String, int>{};
+    qty.forEach((id, q) {
+      if (q > 0) wanted[id] = q;
+    });
+    if (wanted.isEmpty) return 'أضف صنفاً واحداً على الأقل.';
+    loadOrder = LoadOrder('LD-${loadSeq.toString().padLeft(4, '0')}', wanted,
+        <String, int>{}, 'requested', DateTime.now());
+    loadSeq++;
+    _commit();
+    return null;
+  }
+
+  void cancelLoadRequest() {
+    final order = loadOrder;
+    if (order == null || order.isReady) return;
+    loadOrder = null;
+    _commit();
+  }
+
+  /// The warehouse prepares the load. Stock leaves the warehouse only when
+  /// the rep confirms receipt.
+  String? prepareLoad(Map<String, int> prepared) {
+    final order = loadOrder;
+    if (order == null) return 'لا يوجد طلب تحميل.';
+    final ready = <String, int>{};
+    for (final e in prepared.entries) {
+      if (e.value <= 0) continue;
+      if (e.value > (whStock[e.key] ?? 0)) {
+        return 'الكمية المجهزة من ${product(e.key).name} أكبر من رصيد المخزن.';
+      }
+      ready[e.key] = e.value;
+    }
+    if (ready.isEmpty) return 'جهّز صنفاً واحداً على الأقل، أو ارفض الطلب.';
+    order.approved = ready;
+    order.status = 'ready';
+    _commit();
+    return null;
+  }
+
+  void rejectLoad() {
+    loadOrder = null;
+    _commit();
+  }
 
   void confirmLoad(Map<String, int> received) {
     final order = loadOrder;
-    if (order == null) return;
+    if (order == null || !order.isReady) return;
     received.forEach((id, qty) {
       vanStock[id] = (vanStock[id] ?? 0) + qty;
       whStock[id] = (whStock[id] ?? 0) - qty;
@@ -386,6 +549,7 @@ class AppStore extends ChangeNotifier {
       customerId: c.id,
       amount: amount,
       time: DateTime.now(),
+      by: userId,
     );
     paySeq++;
     c.balance -= amount;
@@ -431,6 +595,61 @@ class AppStore extends ChangeNotifier {
     _commit();
   }
 
+  // ---------- pre-sales order pipeline ----------
+
+  /// Sales admin approval. In this demo the warehouse account stands in for him.
+  void approveOrder(PreOrder o) {
+    if (o.status != 'pending') return;
+    o.status = 'approved';
+    o.synced = false;
+    _commit();
+  }
+
+  /// Picks the order in the warehouse: stock is reserved out of the warehouse.
+  String? prepareOrder(PreOrder o) {
+    if (o.status != 'approved') return 'الطلب ليس بانتظار التجهيز.';
+    final need = <String, int>{};
+    for (final l in o.lines) {
+      need[l.productId] = (need[l.productId] ?? 0) + l.qty;
+    }
+    for (final e in need.entries) {
+      if (e.value > (whStock[e.key] ?? 0)) {
+        return 'رصيد المخزن من ${product(e.key).name} لا يكفي (المتوفر ${whStock[e.key] ?? 0}).';
+      }
+    }
+    need.forEach((id, q) => whStock[id] = (whStock[id] ?? 0) - q);
+    o.status = 'prepared';
+    o.synced = false;
+    _commit();
+    return null;
+  }
+
+  /// Hands the order to the customer. This is the moment the sale exists:
+  /// what is not paid on delivery becomes the customer's debt.
+  String? deliverOrder(PreOrder o, int paid) {
+    if (o.status != 'prepared') return 'الطلب لم يُجهَّز بعد.';
+    if (paid < 0 || paid > o.total) return 'المبلغ المستلم غير صحيح.';
+    final c = customer(o.customerId);
+    if (c.creditLimit == 0 && paid < o.total) {
+      return 'هذا الزبون نقدي فقط: يُستلم المبلغ كاملاً عند التسليم.';
+    }
+    c.balance += o.total - paid;
+    cashInHand += paid;
+    o.paidOnDelivery = paid;
+    o.status = 'delivered';
+    o.synced = false;
+    _commit();
+    return null;
+  }
+
+  /// The delivery account hands the cash it collected to the cashier.
+  int handOverCash() {
+    final amount = cashInHand;
+    cashInHand = 0;
+    _commit();
+    return amount;
+  }
+
   // ---------- sync and day end ----------
 
   Future<bool> sync() async {
@@ -455,26 +674,30 @@ class AppStore extends ChangeNotifier {
 
   Settlement closeDay(int deliveredCash, Map<String, int> counted) {
     final diff = <String, int>{};
-    for (final p in products) {
-      final expected = stockOf(p.id);
-      final c = counted[p.id] ?? expected;
-      if (c != expected) diff[p.id] = c - expected;
-      vanStock[p.id] = c;
+    if (isVan) {
+      for (final p in products) {
+        final expected = stockOf(p.id);
+        final c = counted[p.id] ?? expected;
+        if (c != expected) diff[p.id] = c - expected;
+        vanStock[p.id] = c;
+      }
     }
     final result = Settlement(cashInHand, deliveredCash, diff);
     final parts = <String>[
       'النقد المتوقع $cashInHand، المسلّم $deliveredCash',
-      diff.isEmpty ? 'الجرد مطابق' : 'فروقات جرد في ${diff.length} صنف',
+      if (isVan)
+        diff.isEmpty ? 'الجرد مطابق' : 'فروقات جرد في ${diff.length} صنف',
     ];
-    lastSettlement = parts.join(' · ');
+    _settle[userId] = parts.join(' · ');
     cashInHand = 0;
-    invoices = [];
-    payments = [];
-    returns = [];
+    if (isVan) {
+      invoices = [];
+      returns = [];
+    }
+    payments.removeWhere((p) => p.by == userId);
     visits = {};
     dayOpen = false;
-    loadSeq++;
-    loadOrder = LoadOrder('LD-${loadSeq.toString().padLeft(4, '0')}', _defaultLoad());
+    _dayStart.remove(userId);
     _commit();
     return result;
   }

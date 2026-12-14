@@ -18,7 +18,7 @@ class _LoadScreenState extends State<LoadScreen> {
   void initState() {
     super.initState();
     final order = store.loadOrder;
-    if (order != null) _received.addAll(order.approved);
+    if (order != null && order.isReady) _received.addAll(order.approved);
   }
 
   void _confirm() {
@@ -30,11 +30,11 @@ class _LoadScreenState extends State<LoadScreen> {
   @override
   Widget build(BuildContext context) {
     final order = store.loadOrder;
-    if (order == null) {
+    if (order == null || !order.isReady) {
       return Scaffold(
         appBar: AppBar(title: const Text('استلام الحمولة')),
         body: const Center(
-          child: Text('لا يوجد أمر تحميل بانتظار الاستلام.',
+          child: Text('لا توجد حمولة جاهزة للاستلام.',
               style: TextStyle(color: kMuted)),
         ),
       );
@@ -58,13 +58,13 @@ class _LoadScreenState extends State<LoadScreen> {
                     Text('أمر تحميل ${order.no}',
                         style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w700)),
-                    const Pill('معتمد من الأدمن', bg: kOkBg, fg: kGreenDark),
+                    const Pill('جهّزها المخزن', bg: kOkBg, fg: kGreenDark),
                   ],
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                    'سيارة ${AppStore.vanCode} · طابق الكميات قبل الخروج من المخزن',
-                    style: TextStyle(fontSize: 13, color: kMuted)),
+                Text(
+                    'سيارة ${store.vanCode} · طابق الكميات قبل الخروج من المخزن',
+                    style: const TextStyle(fontSize: 13, color: kMuted)),
               ],
             ),
           ),
@@ -72,7 +72,7 @@ class _LoadScreenState extends State<LoadScreen> {
           for (final e in order.approved.entries)
             ProductQtyRow(
               name: store.product(e.key).name,
-              detail: 'المعتمد: ${e.value} ${store.product(e.key).uom}',
+              detail: 'المجهَّز: ${e.value} ${store.product(e.key).uom}',
               note: (_received[e.key] ?? 0) == e.value
                   ? null
                   : 'فرق: ${(_received[e.key] ?? 0) - e.value}',

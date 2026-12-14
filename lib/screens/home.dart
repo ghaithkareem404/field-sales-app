@@ -4,10 +4,13 @@ import '../format.dart';
 import '../store.dart';
 import '../ui.dart';
 import 'customers.dart';
+import 'debts.dart';
 import 'documents.dart';
 import 'end_day.dart';
 import 'load.dart';
+import 'load_request.dart';
 import 'orders.dart';
+import 'start_day.dart';
 import 'stock.dart';
 import 'sync.dart';
 
@@ -96,6 +99,51 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  /// Money and stock only move inside an open day.
+  void _needsDay(BuildContext context, Widget screen) {
+    if (!store.dayOpen) {
+      toast(context, 'ابدأ اليوم أولاً.');
+      return;
+    }
+    _open(context, screen);
+  }
+
+  Widget _banner(BuildContext context,
+      {required IconData icon,
+      required String text,
+      required VoidCallback onTap,
+      bool warn = true}) {
+    final fg = warn ? kWarn : kGreenDark;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: warn ? kWarnBg : kOkBg,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                Icon(icon, color: fg),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(text,
+                      style: TextStyle(
+                          color: fg,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600)),
+                ),
+                Icon(Icons.chevron_left, color: fg),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -108,10 +156,11 @@ class HomeScreen extends StatelessWidget {
             : 'آخر مزامنة ${hm(last)} · $pending بانتظار الرفع';
         final load = store.loadOrder;
         final settlement = store.lastSettlement;
-        final cashMode = store.mode == 0;
+        final van = store.isVan;
+        final debtors = store.debtors.length;
         return Scaffold(
           appBar: AppBar(
-            title: const Text('أهلاً، ${AppStore.repFirstName}'),
+            title: Text('أهلاً، ${store.user.firstName}'),
             actions: [
               PopupMenuButton<String>(
                 onSelected: (v) {
@@ -120,10 +169,10 @@ class HomeScreen extends StatelessWidget {
                 },
                 itemBuilder: (_) => const [
                   PopupMenuItem<String>(
+                      value: 'logout', child: Text('تبديل الحساب')),
+                  PopupMenuItem<String>(
                       value: 'reset',
                       child: Text('إعادة ضبط البيانات التجريبية')),
-                  PopupMenuItem<String>(
-                      value: 'logout', child: Text('تسجيل الخروج')),
                 ],
               ),
             ],
@@ -136,7 +185,9 @@ class HomeScreen extends StatelessWidget {
                 children: [
                   Flexible(
                     child: Text(
-                        '${dayLabel(DateTime.now())} · سيارة ${AppStore.vanCode}',
+                        van
+                            ? '${dayLabel(DateTime.now())} · سيارة ${store.vanCode}'
+                            : '${dayLabel(DateTime.now())} · ${store.user.roleLabel}',
                         style: const TextStyle(fontSize: 13, color: kMuted)),
                   ),
                   Pill(store.dayOpen ? 'اليوم مفتوح' : 'اليوم لم يبدأ',
@@ -181,8 +232,12 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 12),
               Row(
                 children: [
-                  _stat('مبيعات اليوم', money(store.salesToday),
-                      'د.ع · ${store.invoices.length} فواتير'),
+                  if (van)
+                    _stat('مبيعات اليوم', money(store.salesToday),
+                        'د.ع · ${store.invoices.length} فواتير')
+                  else
+                    _stat('طلبات اليوم', money(store.ordersTodayTotal),
+                        'د.ع · ${store.ordersToday.length} طلبات'),
                   const SizedBox(width: 10),
                   _stat('النقد بالعهدة', money(store.cashInHand), 'د.ع'),
                   const SizedBox(width: 10),
@@ -192,57 +247,34 @@ class HomeScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 14),
-              SegmentedButton<int>(
-                segments: const [
-                  ButtonSegment<int>(value: 0, label: Text('بيع مباشر')),
-                  ButtonSegment<int>(value: 1, label: Text('طلبات مسبقة')),
-                ],
-                selected: {store.mode},
-                showSelectedIcon: false,
-                onSelectionChanged: (s) => store.setMode(s.first),
-              ),
-              const SizedBox(height: 14),
               if (settlement != null && !store.dayOpen) ...[
                 Notice('آخر تسوية: $settlement', warn: false),
                 const SizedBox(height: 12),
               ],
               if (!store.dayOpen) ...[
                 FilledButton.icon(
-                  onPressed: store.startDay,
+                  onPressed: () => _open(context, const StartDayScreen()),
                   icon: const Icon(Icons.play_arrow),
-                  label: const Text('بدء اليوم'),
+                  label: const Text('بداية اليوم'),
                 ),
                 const SizedBox(height: 12),
               ],
-              if (load != null && cashMode) ...[
-                Material(
-                  color: kWarnBg,
-                  borderRadius: BorderRadius.circular(12),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    onTap: () => _open(context, const LoadScreen()),
-                    child: Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.inventory_2_outlined, color: kWarn),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                                'أمر تحميل ${load.no} معتمد وبانتظار استلامك',
-                                style: const TextStyle(
-                                    color: kWarn,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600)),
-                          ),
-                          const Icon(Icons.chevron_left, color: kWarn),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-              ],
+              if (van && store.dayOpen && load == null)
+                _banner(context,
+                    icon: Icons.add_shopping_cart,
+                    text: 'اطلب بضاعة من المخزن لتحميل السيارة',
+                    warn: false,
+                    onTap: () => _open(context, const LoadRequestScreen())),
+              if (van && load != null && !load.isReady)
+                _banner(context,
+                    icon: Icons.hourglass_top,
+                    text: 'طلب التحميل ${load.no} بانتظار تجهيز المخزن',
+                    onTap: () => _open(context, const LoadRequestScreen())),
+              if (van && load != null && load.isReady)
+                _banner(context,
+                    icon: Icons.inventory_2_outlined,
+                    text: 'الحمولة ${load.no} جاهزة وبانتظار استلامك',
+                    onTap: () => _needsDay(context, const LoadScreen())),
               GridView.count(
                 crossAxisCount: 2,
                 shrinkWrap: true,
@@ -256,7 +288,19 @@ class HomeScreen extends StatelessWidget {
                       label: 'الزبائن وخط السير',
                       primary: true,
                       onTap: () => _open(context, const CustomersScreen())),
-                  if (cashMode)
+                  _action(context,
+                      icon: Icons.payments_outlined,
+                      label: debtors == 0
+                          ? 'استحصال الديون'
+                          : 'استحصال الديون ($debtors)',
+                      onTap: () => _open(context, const DebtsScreen())),
+                  if (van)
+                    _action(context,
+                        icon: Icons.add_shopping_cart,
+                        label: 'طلب بضاعة من المخزن',
+                        onTap: () =>
+                            _open(context, const LoadRequestScreen())),
+                  if (van)
                     _action(context,
                         icon: Icons.local_shipping_outlined,
                         label: 'مخزون السيارة',
@@ -270,31 +314,11 @@ class HomeScreen extends StatelessWidget {
                       icon: Icons.receipt_long_outlined,
                       label: 'مستندات اليوم',
                       onTap: () => _open(context, const DocumentsScreen())),
-                  if (cashMode)
-                    _action(context,
-                        icon: Icons.assignment_outlined,
-                        label: 'طلباتي المسبقة',
-                        onTap: () => _open(context, const OrdersScreen()))
-                  else
-                    _action(context,
-                        icon: Icons.local_shipping_outlined,
-                        label: 'مخزون السيارة',
-                        onTap: () => _open(context, const StockScreen())),
-                  _action(context,
-                      icon: Icons.sync,
-                      label: 'المزامنة',
-                      onTap: () => _open(context, const SyncScreen())),
                   _action(context,
                       icon: Icons.check_circle_outline,
                       label: 'إنهاء اليوم',
                       warn: true,
-                      onTap: () {
-                        if (!store.dayOpen) {
-                          toast(context, 'اليوم لم يبدأ بعد.');
-                          return;
-                        }
-                        _open(context, const EndDayScreen());
-                      }),
+                      onTap: () => _needsDay(context, const EndDayScreen())),
                 ],
               ),
             ],

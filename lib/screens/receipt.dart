@@ -36,8 +36,7 @@ class ReceiptScreen extends StatelessWidget {
                 KV('التاريخ',
                     '${invoice.time.day}/${invoice.time.month}/${invoice.time.year} ${hm(invoice.time)}'),
                 KV('الزبون', c.name),
-                const KV('المندوب',
-                    '${AppStore.repName} · ${AppStore.vanCode}'),
+                KV('المندوب', '${store.repName} · ${store.vanCode}'),
                 const Divider(height: 24),
                 for (final l in invoice.lines)
                   Padding(

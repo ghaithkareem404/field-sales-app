@@ -55,27 +55,37 @@ class CustomerScreen extends StatelessWidget {
         final cashOnly = c.creditLimit == 0;
         final available = c.creditLimit - c.balance;
         final myInvoices =
-            store.invoices.where((i) => i.customerId == c.id).toList();
+            store.myInvoices.where((i) => i.customerId == c.id).toList();
         final myOrders =
             store.orders.where((o) => o.customerId == c.id).toList();
         final cashMode = store.mode == 0;
 
-        final sellButton = FilledButton.icon(
-          onPressed: () {
-            if (!store.dayOpen) {
-              toast(context, 'ابدأ اليوم من الشاشة الرئيسية أولاً.');
-              return;
-            }
-            _open(context, InvoiceScreen(customerId: c.id));
-          },
-          icon: const Icon(Icons.point_of_sale),
-          label: const Text('بيع مباشر من السيارة'),
-        );
-        final orderButton = FilledButton.icon(
-          onPressed: () => _open(context, PreOrderScreen(customerId: c.id)),
-          icon: const Icon(Icons.assignment_outlined),
-          label: const Text('طلب مسبق'),
-        );
+        bool dayReady() {
+          if (store.dayOpen) return true;
+          toast(context, 'ابدأ اليوم من الشاشة الرئيسية أولاً.');
+          return false;
+        }
+
+        // Cash van sells from the van; pre-sales only takes orders.
+        final mainButton = cashMode
+            ? FilledButton.icon(
+                onPressed: () {
+                  if (dayReady()) {
+                    _open(context, InvoiceScreen(customerId: c.id));
+                  }
+                },
+                icon: const Icon(Icons.point_of_sale),
+                label: const Text('بيع مباشر من السيارة'),
+              )
+            : FilledButton.icon(
+                onPressed: () {
+                  if (dayReady()) {
+                    _open(context, PreOrderScreen(customerId: c.id));
+                  }
+                },
+                icon: const Icon(Icons.assignment_outlined),
+                label: const Text('طلب مسبق'),
+              );
 
         return Scaffold(
           appBar: AppBar(title: Text(c.name)),
@@ -110,53 +120,36 @@ class CustomerScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 14),
-              if (cashMode) sellButton else orderButton,
-              const SizedBox(height: 10),
-              if (cashMode)
-                OutlinedButton.icon(
-                  onPressed: () =>
-                      _open(context, PreOrderScreen(customerId: c.id)),
-                  icon: const Icon(Icons.assignment_outlined),
-                  label: const Text('طلب مسبق'),
-                )
-              else
-                OutlinedButton.icon(
-                  onPressed: () {
-                    if (!store.dayOpen) {
-                      toast(context, 'ابدأ اليوم من الشاشة الرئيسية أولاً.');
-                      return;
-                    }
-                    _open(context, InvoiceScreen(customerId: c.id));
-                  },
-                  icon: const Icon(Icons.point_of_sale),
-                  label: const Text('بيع مباشر من السيارة'),
-                ),
+              mainButton,
               const SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(
                     child: OutlinedButton(
                       onPressed: c.balance > 0
-                          ? () =>
-                              _open(context, CollectScreen(customerId: c.id))
+                          ? () {
+                              if (dayReady()) {
+                                _open(context,
+                                    CollectScreen(customerId: c.id));
+                              }
+                            }
                           : null,
-                      child: const Text('تحصيل دين'),
+                      child: const Text('استحصال دين'),
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () {
-                        if (!store.dayOpen) {
-                          toast(context,
-                              'ابدأ اليوم من الشاشة الرئيسية أولاً.');
-                          return;
-                        }
-                        _open(context, ReturnScreen(customerId: c.id));
-                      },
-                      child: const Text('مرتجع'),
+                  if (cashMode) ...[
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () {
+                          if (dayReady()) {
+                            _open(context, ReturnScreen(customerId: c.id));
+                          }
+                        },
+                        child: const Text('مرتجع'),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
               const SizedBox(height: 10),

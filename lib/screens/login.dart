@@ -1,32 +1,78 @@
 import 'package:flutter/material.dart';
 
-import '../format.dart';
+import '../models.dart';
 import '../store.dart';
 import '../ui.dart';
 
-class LoginScreen extends StatefulWidget {
+/// Demo sign-in: three sample accounts, one per role. No password.
+class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
 
-  @override
-  State<LoginScreen> createState() => _LoginScreenState();
-}
-
-class _LoginScreenState extends State<LoginScreen> {
-  final TextEditingController _pin = TextEditingController();
-  String? _error;
-
-  @override
-  void dispose() {
-    _pin.dispose();
-    super.dispose();
+  IconData _icon(String role) {
+    if (role == 'van') return Icons.local_shipping_outlined;
+    if (role == 'presales') return Icons.assignment_outlined;
+    return Icons.warehouse_outlined;
   }
 
-  void _submit() {
-    final typed = parseInt(_pin.text).toString();
-    final ok = store.login(typed);
-    if (!ok) {
-      setState(() => _error = 'الرمز غير صحيح');
+  String _hint(String role) {
+    if (role == 'van') {
+      return 'يطلب البضاعة من المخزن، يبيع من السيارة ويحصّل الديون';
     }
+    if (role == 'presales') {
+      return 'يزور الزبائن، يسجّل الطلبات المسبقة ويحصّل الديون';
+    }
+    return 'يجهّز طلبات تحميل السيارات والطلبات المسبقة ويسلّمها';
+  }
+
+  Widget _account(DemoUser u) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: kBorder),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => store.loginAs(u.id),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor: kOkBg,
+                  child: Icon(_icon(u.role), color: kGreenDark),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(u.van.isEmpty ? u.name : '${u.name} · ${u.van}',
+                          style: const TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 2),
+                      Text(u.roleLabel,
+                          style: const TextStyle(
+                              fontSize: 13,
+                              color: kGreenDark,
+                              fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 2),
+                      Text(_hint(u.role),
+                          style: const TextStyle(
+                              fontSize: 12, color: kMuted, height: 1.5)),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_left, color: kMuted),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -50,37 +96,15 @@ class _LoginScreenState extends State<LoginScreen> {
                 const Text('Cash Van و Pre-Sales',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 14, color: kMuted)),
-                const SizedBox(height: 28),
-                const Panel(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('المندوب',
-                          style: TextStyle(fontSize: 12, color: kMuted)),
-                      SizedBox(height: 2),
-                      Text('${AppStore.repName} · ${AppStore.vanCode}',
-                          style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w600)),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: _pin,
-                  keyboardType: TextInputType.number,
-                  obscureText: true,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 22, letterSpacing: 6),
-                  decoration: InputDecoration(
-                    labelText: 'رمز الدخول',
-                    errorText: _error,
-                  ),
-                  onSubmitted: (_) => _submit(),
-                ),
-                const SizedBox(height: 16),
-                FilledButton(onPressed: _submit, child: const Text('دخول')),
-                const SizedBox(height: 16),
-                const Notice('نسخة تجريبية ببيانات وهمية. رمز الدخول: 1234',
+                const SizedBox(height: 24),
+                const Text('دخول تجريبي — اختر الحساب',
+                    style:
+                        TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 10),
+                for (final u in AppStore.users) _account(u),
+                const SizedBox(height: 6),
+                const Notice(
+                    'نسخة تجريبية ببيانات وهمية محفوظة على الهاتف. بدّل بين الحسابات من القائمة أعلى الشاشة الرئيسية لتجربة الدورة كاملة.',
                     warn: false),
               ],
             ),

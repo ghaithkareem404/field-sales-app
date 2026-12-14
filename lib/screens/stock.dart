@@ -22,7 +22,7 @@ class StockScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
             children: [
               Panel(
-                child: KV('قيمة البضاعة في ${AppStore.vanCode}', iqd(value),
+                child: KV('قيمة البضاعة في ${store.vanCode}', iqd(value),
                     strong: true),
               ),
               const SizedBox(height: 12),
