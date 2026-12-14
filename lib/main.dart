@@ -53,7 +53,10 @@ class FieldSalesApp extends StatelessWidget {
             minimumSize: const Size(64, 52),
             shape: shape,
             textStyle:
-                const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                const TextStyle(
+                fontFamily: 'Tajawal',
+                fontSize: 16,
+                fontWeight: FontWeight.w700),
           ),
         ),
         outlinedButtonTheme: OutlinedButtonThemeData(
@@ -63,7 +66,10 @@ class FieldSalesApp extends StatelessWidget {
             shape: shape,
             side: const BorderSide(color: kPrimary),
             textStyle:
-                const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                const TextStyle(
+                fontFamily: 'Tajawal',
+                fontSize: 15,
+                fontWeight: FontWeight.w600),
           ),
         ),
         inputDecorationTheme: const InputDecorationTheme(
