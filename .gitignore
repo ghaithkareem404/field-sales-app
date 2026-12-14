@@ -7,3 +7,4 @@ android/
 pubspec.lock
 *.iml
 .idea/
+web/

@@ -32,6 +32,7 @@ class FieldSalesApp extends StatelessWidget {
       ],
       theme: ThemeData(
         useMaterial3: true,
+        fontFamily: 'Tajawal',
         colorScheme: ColorScheme.fromSeed(
           seedColor: kPrimary,
           primary: kPrimary,

@@ -27,8 +27,9 @@ jobs:
 
       - name: Generate Android project
         run: |
-          flutter create --platforms=android --org app.fieldsales --project-name field_sales "$RUNNER_TEMP/scaffold"
+          flutter create --platforms=android,web --org app.fieldsales --project-name field_sales "$RUNNER_TEMP/scaffold"
           cp -r "$RUNNER_TEMP/scaffold/android" ./android
+          cp -r "$RUNNER_TEMP/scaffold/web" ./web
           sed -i 's/android:label="[^"]*"/android:label="Vanto"/' android/app/src/main/AndroidManifest.xml
 
       - name: Get packages
@@ -39,6 +40,11 @@ jobs:
 
       - name: Build release APK
         run: flutter build apk --release
+
+      - name: Build web preview
+        run: |
+          flutter build web --release --no-web-resources-cdn
+          (cd build/web && zip -qr "$GITHUB_WORKSPACE/vanto-web.zip" .)
 
       - uses: actions/upload-artifact@v4
         with:
@@ -51,4 +57,4 @@ jobs:
         run: |
           TAG="build-${{ github.run_number }}"
           cp build/app/outputs/flutter-apk/app-release.apk "vanto-$TAG.apk"
-          gh release create "$TAG" "vanto-$TAG.apk" --title "Vanto demo $TAG" --notes "Demo build with sample data. Demo sign-in: pick an account, no password."
+          gh release create "$TAG" "vanto-$TAG.apk" vanto-web.zip --title "Vanto demo $TAG" --notes "Demo build with sample data. Demo sign-in: pick an account, no password."
