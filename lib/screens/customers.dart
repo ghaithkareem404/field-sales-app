@@ -20,9 +20,9 @@ VisitLook visitLook(Customer c) {
     if (c.balance > 0) return const VisitLook('عليه دين', kWarnBg, kWarn);
     return const VisitLook('لم يُزر', kBg, kMuted);
   }
-  if (v == 'sale') return const VisitLook('تم البيع', kOkBg, kGreenDark);
-  if (v == 'order') return const VisitLook('تم الطلب', kOkBg, kGreenDark);
-  if (v == 'collect') return const VisitLook('تم التحصيل', kOkBg, kGreenDark);
+  if (v == 'sale') return const VisitLook('تم البيع', kCreamBg, kPrimaryDark);
+  if (v == 'order') return const VisitLook('تم الطلب', kCreamBg, kPrimaryDark);
+  if (v == 'collect') return const VisitLook('تم التحصيل', kCreamBg, kPrimaryDark);
   if (v == 'return') return const VisitLook('مرتجع', kTrack, kInk);
   return const VisitLook('بلا بيع', kTrack, kInk);
 }
@@ -77,7 +77,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
                         value: progress,
                         minHeight: 8,
                         backgroundColor: kTrack,
-                        color: kGreen,
+                        color: kPrimary,
                       ),
                     ),
                     const SizedBox(height: 12),

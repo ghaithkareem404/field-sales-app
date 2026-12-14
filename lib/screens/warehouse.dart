@@ -84,8 +84,8 @@ class WarehouseHome extends StatelessWidget {
                               fontSize: 15, fontWeight: FontWeight.w600)),
                     ),
                     Pill(orderStatusLabel(o.status),
-                        bg: waiting ? kWarnBg : kOkBg,
-                        fg: waiting ? kWarn : kGreenDark),
+                        bg: waiting ? kWarnBg : kCreamBg,
+                        fg: waiting ? kWarn : kPrimaryDark),
                   ],
                 ),
                 const SizedBox(height: 6),
@@ -236,8 +236,8 @@ class WarehouseHome extends StatelessWidget {
                                     load.isReady
                                         ? 'بانتظار استلام المندوب'
                                         : 'بانتظار التجهيز',
-                                    bg: load.isReady ? kOkBg : kWarnBg,
-                                    fg: load.isReady ? kGreenDark : kWarn),
+                                    bg: load.isReady ? kCreamBg : kWarnBg,
+                                    fg: load.isReady ? kPrimaryDark : kWarn),
                               ],
                             ),
                             const SizedBox(height: 6),
@@ -384,7 +384,7 @@ class _PrepareLoadScreenState extends State<PrepareLoadScreen> {
         children: [
           KV('${order.requested.length} أصناف',
               short == 0 ? 'كلها متوفرة' : '$short فيها نقص',
-              valueColor: short == 0 ? kGreenDark : kWarn),
+              valueColor: short == 0 ? kPrimaryDark : kWarn),
           const SizedBox(height: 8),
           FilledButton(
             onPressed: _ready,

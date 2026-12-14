@@ -21,7 +21,7 @@ class FieldSalesApp extends StatelessWidget {
     final shape =
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
     return MaterialApp(
-      title: 'المبيعات الميدانية',
+      title: 'Vanto',
       debugShowCheckedModeBanner: false,
       locale: const Locale('ar'),
       supportedLocales: const [Locale('ar')],
@@ -32,16 +32,22 @@ class FieldSalesApp extends StatelessWidget {
       ],
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: kGreen, primary: kGreen),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: kPrimary,
+          primary: kPrimary,
+          secondary: kCream,
+          onSecondary: kPrimary,
+          surface: Colors.white,
+        ),
         scaffoldBackgroundColor: kBg,
         appBarTheme: const AppBarTheme(
-          backgroundColor: kGreen,
+          backgroundColor: kPrimary,
           foregroundColor: Colors.white,
           centerTitle: false,
         ),
         filledButtonTheme: FilledButtonThemeData(
           style: FilledButton.styleFrom(
-            backgroundColor: kGreen,
+            backgroundColor: kPrimary,
             foregroundColor: Colors.white,
             minimumSize: const Size(64, 52),
             shape: shape,
@@ -51,10 +57,10 @@ class FieldSalesApp extends StatelessWidget {
         ),
         outlinedButtonTheme: OutlinedButtonThemeData(
           style: OutlinedButton.styleFrom(
-            foregroundColor: kGreen,
+            foregroundColor: kPrimary,
             minimumSize: const Size(64, 48),
             shape: shape,
-            side: const BorderSide(color: kGreen),
+            side: const BorderSide(color: kPrimary),
             textStyle:
                 const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
           ),

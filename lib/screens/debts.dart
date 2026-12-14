@@ -31,7 +31,7 @@ class DebtsScreen extends StatelessWidget {
                     KV('زبائن عليهم ديون', '${list.length}'),
                     const Divider(height: 18),
                     KV('حصّلتَ اليوم', iqd(store.collectedToday),
-                        valueColor: kGreenDark),
+                        valueColor: kPrimaryDark),
                     KV('سندات القبض', '${mine.length}'),
                   ],
                 ),

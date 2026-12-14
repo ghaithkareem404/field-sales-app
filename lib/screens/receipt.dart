@@ -55,7 +55,7 @@ class ReceiptScreen extends StatelessWidget {
                         if (l.discount > 0)
                           Text('يشمل خصم عرض ${iqd(l.discount)}',
                               style: const TextStyle(
-                                  fontSize: 12, color: kGreenDark)),
+                                  fontSize: 12, color: kPrimaryDark)),
                       ],
                     ),
                   ),

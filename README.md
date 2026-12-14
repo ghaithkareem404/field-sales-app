@@ -1,4 +1,4 @@
-# Field Sales (Cash Van + Pre-Sales) — demo build
+# Vanto (Cash Van + Pre-Sales) — demo build
 
 Flutter app for field sales reps. This build runs entirely on the phone with sample data; sync is simulated.
 

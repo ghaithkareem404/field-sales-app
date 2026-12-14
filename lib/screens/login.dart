@@ -42,8 +42,8 @@ class LoginScreen extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 22,
-                  backgroundColor: kOkBg,
-                  child: Icon(_icon(u.role), color: kGreenDark),
+                  backgroundColor: kCreamBg,
+                  child: Icon(_icon(u.role), color: kPrimaryDark),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -57,7 +57,7 @@ class LoginScreen extends StatelessWidget {
                       Text(u.roleLabel,
                           style: const TextStyle(
                               fontSize: 13,
-                              color: kGreenDark,
+                              color: kPrimaryDark,
                               fontWeight: FontWeight.w600)),
                       const SizedBox(height: 2),
                       Text(_hint(u.role),
@@ -85,13 +85,22 @@ class LoginScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(Icons.local_shipping_outlined,
-                    size: 56, color: kGreen),
+                const Center(
+                  child: CircleAvatar(
+                    radius: 40,
+                    backgroundColor: kPrimary,
+                    child: Icon(Icons.local_shipping_outlined,
+                        size: 40, color: kCream),
+                  ),
+                ),
                 const SizedBox(height: 12),
-                const Text('المبيعات الميدانية',
+                const Text('Vanto',
                     textAlign: TextAlign.center,
-                    style:
-                        TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
+                    style: TextStyle(
+                        fontSize: 30,
+                        fontWeight: FontWeight.w800,
+                        color: kPrimary,
+                        letterSpacing: 1)),
                 const SizedBox(height: 4),
                 const Text('Cash Van و Pre-Sales',
                     textAlign: TextAlign.center,

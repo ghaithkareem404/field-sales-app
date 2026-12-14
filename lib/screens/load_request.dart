@@ -125,8 +125,8 @@ class _LoadRequestScreenState extends State<LoadRequestScreen> {
                             style: const TextStyle(
                                 fontSize: 16, fontWeight: FontWeight.w700)),
                         Pill(ready ? 'جاهز للاستلام' : 'بانتظار التجهيز',
-                            bg: ready ? kOkBg : kWarnBg,
-                            fg: ready ? kGreenDark : kWarn),
+                            bg: ready ? kCreamBg : kWarnBg,
+                            fg: ready ? kPrimaryDark : kWarn),
                       ],
                     ),
                     const SizedBox(height: 6),

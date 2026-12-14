@@ -2,16 +2,18 @@ import 'package:flutter/material.dart';
 
 import 'format.dart';
 
-const Color kGreen = Color(0xFF0F6B4F);
-const Color kGreenDark = Color(0xFF0B5640);
-const Color kInk = Color(0xFF14201B);
-const Color kMuted = Color(0xFF4D5A53);
-const Color kBorder = Color(0xFFDDE3DE);
-const Color kBg = Color(0xFFF4F6F3);
-const Color kTrack = Color(0xFFE3E9E4);
+// UpKnowledge brand: navy #04203F and cream #F8DCBF.
+const Color kPrimary = Color(0xFF04203F);
+const Color kPrimaryDark = Color(0xFF021528);
+const Color kCream = Color(0xFFF8DCBF);
+const Color kCreamBg = Color(0xFFFCEEDD);
+const Color kInk = Color(0xFF0B1B2E);
+const Color kMuted = Color(0xFF55606E);
+const Color kBorder = Color(0xFFE6DCCF);
+const Color kBg = Color(0xFFFAF6F1);
+const Color kTrack = Color(0xFFEFE6DA);
 const Color kWarn = Color(0xFF9A3F06);
-const Color kWarnBg = Color(0xFFFBEBDD);
-const Color kOkBg = Color(0xFFE2F1EA);
+const Color kWarnBg = Color(0xFFFBE3D2);
 
 void toast(BuildContext context, String msg) {
   final m = ScaffoldMessenger.of(context);
@@ -77,12 +79,12 @@ class Notice extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: warn ? kWarnBg : kOkBg,
+        color: warn ? kWarnBg : kCreamBg,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(text,
           style: TextStyle(
-              fontSize: 13, height: 1.6, color: warn ? kWarn : kGreenDark)),
+              fontSize: 13, height: 1.6, color: warn ? kWarn : kPrimaryDark)),
     );
   }
 }
@@ -176,7 +178,7 @@ class QtyStepper extends StatelessWidget {
           padding: EdgeInsets.zero,
           minimumSize: const Size(44, 44),
           foregroundColor: kInk,
-          side: const BorderSide(color: Color(0xFFC6CFC8)),
+          side: const BorderSide(color: Color(0xFFD8CDBF)),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
@@ -240,7 +242,7 @@ class ProductQtyRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Panel(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        borderColor: value > 0 ? kGreen : kBorder,
+        borderColor: value > 0 ? kPrimary : kBorder,
         child: Row(
           children: [
             Expanded(
@@ -258,7 +260,7 @@ class ProductQtyRow extends StatelessWidget {
                     Text(noteText,
                         style: const TextStyle(
                             fontSize: 12,
-                            color: kGreenDark,
+                            color: kPrimaryDark,
                             fontWeight: FontWeight.w600)),
                   ],
                 ],

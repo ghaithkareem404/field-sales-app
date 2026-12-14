@@ -33,7 +33,7 @@ class DocumentsScreen extends StatelessWidget {
             child: Row(
               children: [
                 Icon(synced ? Icons.cloud_done_outlined : Icons.schedule,
-                    size: 20, color: synced ? kGreen : kWarn),
+                    size: 20, color: synced ? kPrimary : kWarn),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(

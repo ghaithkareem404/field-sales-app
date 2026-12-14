@@ -59,10 +59,10 @@ class _EndDayScreenState extends State<EndDayScreen> {
             KV('النقد المسلَّم', iqd(result.deliveredCash)),
             KV('فرق النقد', iqd(result.cashDiff),
                 strong: true,
-                valueColor: result.cashDiff == 0 ? kGreenDark : kWarn),
+                valueColor: result.cashDiff == 0 ? kPrimaryDark : kWarn),
             if (store.isVan)
               KV('أصناف فيها فرق جرد', '$shortItems',
-                  valueColor: shortItems == 0 ? kGreenDark : kWarn),
+                  valueColor: shortItems == 0 ? kPrimaryDark : kWarn),
           ],
         ),
         actions: [

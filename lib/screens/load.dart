@@ -58,7 +58,7 @@ class _LoadScreenState extends State<LoadScreen> {
                     Text('أمر تحميل ${order.no}',
                         style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w700)),
-                    const Pill('جهّزها المخزن', bg: kOkBg, fg: kGreenDark),
+                    const Pill('جهّزها المخزن', bg: kCreamBg, fg: kPrimaryDark),
                   ],
                 ),
                 const SizedBox(height: 4),
@@ -86,7 +86,7 @@ class _LoadScreenState extends State<LoadScreen> {
         children: [
           KV('${order.approved.length} أصناف',
               diffs == 0 ? 'كلها مطابقة' : '$diffs فيها فرق',
-              valueColor: diffs == 0 ? kGreenDark : kWarn),
+              valueColor: diffs == 0 ? kPrimaryDark : kWarn),
           const SizedBox(height: 8),
           FilledButton(
             onPressed: _confirm,

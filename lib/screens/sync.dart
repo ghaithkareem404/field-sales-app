@@ -51,7 +51,7 @@ class _SyncScreenState extends State<SyncScreen> {
                     KV('بانتظار الرفع', '${store.pendingCount} عملية',
                         strong: true,
                         valueColor:
-                            store.pendingCount > 0 ? kWarn : kGreenDark),
+                            store.pendingCount > 0 ? kWarn : kPrimaryDark),
                     const Divider(height: 20),
                     KV('فواتير', '$pendingInvoices'),
                     KV('سندات قبض', '$pendingPayments'),

@@ -72,12 +72,12 @@ class HomeScreen extends StatelessWidget {
       bool primary = false,
       bool warn = false}) {
     final fg = primary ? Colors.white : (warn ? kWarn : kInk);
-    final iconColor = primary ? Colors.white : (warn ? kWarn : kGreen);
+    final iconColor = primary ? kCream : (warn ? kWarn : kPrimary);
     return Material(
-      color: primary ? kGreen : Colors.white,
+      color: primary ? kPrimary : Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: primary ? kGreen : kBorder),
+        side: BorderSide(color: primary ? kPrimary : kBorder),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -113,11 +113,11 @@ class HomeScreen extends StatelessWidget {
       required String text,
       required VoidCallback onTap,
       bool warn = true}) {
-    final fg = warn ? kWarn : kGreenDark;
+    final fg = warn ? kWarn : kPrimaryDark;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
-        color: warn ? kWarnBg : kOkBg,
+        color: warn ? kWarnBg : kCreamBg,
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
@@ -191,13 +191,13 @@ class HomeScreen extends StatelessWidget {
                         style: const TextStyle(fontSize: 13, color: kMuted)),
                   ),
                   Pill(store.dayOpen ? 'اليوم مفتوح' : 'اليوم لم يبدأ',
-                      bg: store.dayOpen ? kOkBg : kTrack,
-                      fg: store.dayOpen ? kGreenDark : kInk),
+                      bg: store.dayOpen ? kCreamBg : kTrack,
+                      fg: store.dayOpen ? kPrimaryDark : kInk),
                 ],
               ),
               const SizedBox(height: 12),
               Material(
-                color: kGreenDark,
+                color: kPrimaryDark,
                 borderRadius: BorderRadius.circular(12),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(12),
@@ -221,7 +221,7 @@ class HomeScreen extends StatelessWidget {
                         ),
                         const Text('المزامنة',
                             style: TextStyle(
-                                color: Colors.white,
+                                color: kCream,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700)),
                       ],
